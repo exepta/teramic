@@ -1490,8 +1490,8 @@ mod tests {
                 crate::CameraLook::default(),
             ));
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let preview = app.world().resource::<PlacementPreview>();
             assert_eq!(preview.position, Some(piece.anchor));
@@ -1625,8 +1625,8 @@ mod tests {
                 crate::CameraLook::default(),
             ));
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let preview = app.world().resource::<PlacementPreview>();
             assert!(!preview.valid, "{obstruction:?}");
@@ -1747,8 +1747,8 @@ mod tests {
                     distance: 2.0,
                 }))));
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -1830,8 +1830,8 @@ mod tests {
                     .insert_resource(TargetWorld(None));
             }
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -1923,8 +1923,8 @@ mod tests {
             app.insert_resource(TargetBlock(Some(hit)))
                 .insert_resource(TargetWorld(Some(WorldTarget::Block(hit))));
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests = app
                 .world_mut()
@@ -1992,8 +1992,8 @@ mod tests {
             app.insert_resource(TargetBlock(Some(hit)))
                 .insert_resource(TargetWorld(Some(WorldTarget::Block(hit))));
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             assert_eq!(
                 app.world()
@@ -2009,9 +2009,9 @@ mod tests {
                     .is_empty()
             );
             {
-                let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-                keys.clear();
-                keys.release(KeyCode::KeyB);
+                let mut buttons = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+                buttons.clear();
+                buttons.release(MouseButton::Right);
             }
             app.update();
             if cancel {
@@ -2038,8 +2038,8 @@ mod tests {
                 app.insert_resource(TargetBlock(Some(hit)))
                     .insert_resource(TargetWorld(Some(WorldTarget::Block(hit))));
                 app.world_mut()
-                    .resource_mut::<ButtonInput<KeyCode>>()
-                    .press(KeyCode::KeyB);
+                    .resource_mut::<ButtonInput<MouseButton>>()
+                    .press(MouseButton::Right);
                 app.update();
                 let requests: Vec<_> = app
                     .world_mut()
@@ -2116,8 +2116,8 @@ mod tests {
                     .press(KeyCode::ShiftLeft);
             }
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -2153,8 +2153,8 @@ mod tests {
         hit.prop.kind = PropKind::BeeNest;
         app.world_mut().resource_mut::<TargetWorld>().0 = Some(WorldTarget::Prop(hit));
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert_eq!(
             app.world()
@@ -2365,8 +2365,8 @@ mod tests {
         app.world_mut().resource_mut::<TargetBlock>().0 = Some(hit);
         app.world_mut().resource_mut::<TargetWorld>().0 = Some(WorldTarget::Block(hit));
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         let preview = app.world().resource::<PlacementPreview>();
         assert!(
@@ -2454,8 +2454,8 @@ mod tests {
     fn block_placement_remains_available_when_a_plant_is_in_front() {
         let mut app = app();
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         let requests: Vec<_> = app
             .world_mut()
@@ -2479,12 +2479,13 @@ mod tests {
             app.insert_resource(super::super::ActiveItem(Some(ItemKind::Prop(
                 terra_core::ResourcePropKind::Mushroom,
             ))));
-            {
-                let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-                keys.press(KeyCode::KeyB);
-                if let Some(shift) = shift {
-                    keys.press(shift);
-                }
+            app.world_mut()
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
+            if let Some(shift) = shift {
+                app.world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .press(shift);
             }
             app.update();
             let requests: Vec<_> = app
@@ -2514,8 +2515,8 @@ mod tests {
                 .set_block([1, 0, 1], liquid as u16)
                 .unwrap();
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -2545,8 +2546,8 @@ mod tests {
                     .set_block([1, 0, 1], material)
                     .unwrap();
                 app.world_mut()
-                    .resource_mut::<ButtonInput<KeyCode>>()
-                    .press(KeyCode::KeyB);
+                    .resource_mut::<ButtonInput<MouseButton>>()
+                    .press(MouseButton::Right);
                 if shift {
                     app.world_mut()
                         .resource_mut::<ButtonInput<KeyCode>>()
@@ -2574,8 +2575,8 @@ mod tests {
             .resource_mut::<ButtonInput<MouseButton>>()
             .press(MouseButton::Left);
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert!(
             app.world()
@@ -2595,8 +2596,8 @@ mod tests {
         app.world_mut()
             .spawn((crate::PlayerBody, Transform::from_xyz(1.5, 1.9, 1.5)));
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert!(
             app.world()
@@ -2654,8 +2655,8 @@ mod tests {
                 .inventory
                 .clone();
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             assert!(
                 app.world()
@@ -2830,8 +2831,8 @@ mod tests {
         let item = ItemKind::Prop(terra_core::ResourcePropKind::Flower);
         app.insert_resource(super::super::ActiveItem(Some(item)));
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert!(
             app.world()
@@ -2843,11 +2844,11 @@ mod tests {
             .inventory
             .insert(item, 1);
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
+            .resource_mut::<ButtonInput<MouseButton>>()
             .reset_all();
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         let requests: Vec<_> = app
             .world_mut()
@@ -2903,8 +2904,8 @@ mod tests {
             .set_block([1, 4, 1], 3)
             .unwrap();
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert!(app.world().resource::<PlacementPreview>().valid);
         assert_eq!(
@@ -2929,11 +2930,11 @@ mod tests {
                 .unwrap()
         );
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
+            .resource_mut::<ButtonInput<MouseButton>>()
             .reset_all();
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert!(!app.world().resource::<PlacementPreview>().valid);
         assert_eq!(
@@ -2966,8 +2967,8 @@ mod tests {
                 .inventory
                 .insert(item, 2);
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -3011,8 +3012,8 @@ mod tests {
             .set_block([1, 1, 1], MaterialId::FluidWater as u16)
             .unwrap();
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         let requests: Vec<_> = app
             .world_mut()
@@ -3335,8 +3336,8 @@ mod tests {
         );
         assert!(!app.world().resource::<PlacementPreview>().valid);
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         no_direct_removal(&app);
         let item = ItemKind::Block(3);
@@ -3393,8 +3394,8 @@ mod tests {
         );
         app.insert_resource(players);
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyB);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Right);
         app.update();
         assert!(!app.world().resource::<PlacementPreview>().valid);
         no_direct_removal(&app);
@@ -3454,8 +3455,8 @@ mod tests {
                     3
                 );
                 app.world_mut()
-                    .resource_mut::<ButtonInput<KeyCode>>()
-                    .press(KeyCode::KeyB);
+                    .resource_mut::<ButtonInput<MouseButton>>()
+                    .press(MouseButton::Right);
                 for _ in 0..3 {
                     app.update();
                     let preview = app.world().resource::<PlacementPreview>();
@@ -3545,8 +3546,8 @@ mod tests {
                 .inventory
                 .insert(selected, 1);
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Right);
             app.update();
             let requests = app
                 .world_mut()

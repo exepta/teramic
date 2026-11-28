@@ -39,7 +39,7 @@ struct BurningView;
 type FlameCamera = (With<TerraCamera>, Without<BurningView>);
 
 pub(super) fn install(app: &mut App) {
-    app.add_plugins(MaterialPlugin::<FlameMaterial>::default())
+    crate::material_work::add::<FlameMaterial>(app)
         .add_systems(Startup, setup)
         .add_systems(
             Update,

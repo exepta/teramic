@@ -87,3 +87,7 @@ opt-level = 1
 lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
+
+[patch.crates-io]
+# Temporary fix for the AMD Vulkan Immediate acquire stalls on Windows (wgpu#9559).
+wgpu-hal = { path = "third_party/wgpu-hal" }

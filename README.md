@@ -275,6 +275,33 @@ nummerierte Reihen nach Norden zu den nach Kategorie sortierten
 Exponaten und zum Gleishof. Südlich liegen zusammenhängende Materialproben über Chunkgrenzen.
 Im Weltordner nennt `Blockverzeichnis.tsv` für jede Block-ID Namen, Reihe, Platz und Koordinaten.
 
+Für einen nativen Windows-Build werden die MSVC-C++-Buildtools und das Windows
+SDK benötigt. Falls PowerShell Cargo nach der rustup-Installation nicht findet,
+kann die laufende Sitzung den Rust-Pfad wie unten übernehmen. Den TiltUI-Checkout
+bei der ersten Einrichtung aus dem Teramic-Verzeichnis anlegen. Bei einem
+vorhandenen Checkout genügt es, die festgelegte Revision auszuchecken.
+
+```powershell
+$env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
+git clone --branch preview-020 https://github.com/exepta/tilt-ui.git ../../tilt-us/tilt-ui
+git -C ../../tilt-us/tilt-ui checkout --detach (Get-Content .github/tilt-ui-revision -Raw).Trim()
+cargo run --locked --package terra-client --bin terra-client
+```
+
+Unter Windows greift der lokale wgpu-Patch auf AMD-Grafikkarten mit Vulkan,
+wenn der Treiber bei deaktiviertem VSync den Präsentationsmodus Immediate
+wählt. Auf der getesteten RX 6700 XT liefert der Fenstermodus mit 2560×1440,
+hohen Details und Sichtweite 12 in der Testszene im Schnitt rund 60 FPS mit
+dem Limit auf 60. Für höhere Bildraten lässt sich das Limit auf „Unbegrenzt“
+stellen. [Hintergrund zum wgpu-Patch](third_party/wgpu-hal/TERAMIC-PATCH.md)
+
+Im Windows-Gehtest mit der RX 6700 XT lagen 2560×1440, Sichtweite 16 und
+40 % LOD-Entfernung bei durchschnittlich 67,5 FPS. Das 95. Perzentil der
+Framezeit lag bei 20,2 ms. Der Test lief im Fenstermodus mit VSync
+aus und unbegrenzten FPS, hohen Block- und Blattdetails sowie aktivierter
+Mikrogeometrie, Materialdetails, Normalmaps und Oberflächenvariation. Schatten
+und Wasser standen auf Mittel, die Wasserreflexionen waren aus.
+
 RustRover bietet die geteilte Startkonfiguration **Terra Client** aus
 [.run/TerraClient.run.xml](.run/TerraClient.run.xml). Sie startet das aktuelle
 Paket und Binary `terra-client`. Alte Profile mit `--package teramic --bin teramic`
@@ -552,8 +579,8 @@ Felder und ungueltige Werte werden abgelehnt.
 | Mittlere Maustaste | Anvisierten Block in Creative kopieren; vorhandenen Hotbarstapel bevorzugen |
 | Q / Shift + Q | Eine Einheit / den ganzen aktuellen Stapel in die Welt werfen |
 | R | Lebensmittel im ausgewaehlten Hotbarplatz essen, halten; bisherige Benutzen-Belegung bleibt erhalten |
-| B | Ausgewaehlten Block setzen oder Lebensmittel essen, zum Essen halten; folgt Place Block / Eat in Controls |
-| Shift + B | Essbaren Pilz platzieren statt essen; Shift zusaetzlich zur Place-Belegung halten |
+| Rechte Maustaste | Ausgewaehlten Block setzen oder Lebensmittel essen, zum Essen halten; folgt Place Block / Eat in Controls |
+| Shift + rechte Maustaste | Essbaren Pilz platzieren statt essen; Shift zusaetzlich zur Place-Belegung halten |
 | E | TiltUI-Inventar / Creative-Materialauswahl oeffnen oder schliessen (rebindbar) |
 | F1 | Debug-Overlay ein/aus (standardmaessig aus; Schalten beim Loslassen, rebindbar) |
 | F1 + B | Gespeichertes Debug-Platzierungsflag umschalten; keine Vorschau fuer Vollbloecke (rebindbar) |
@@ -5808,7 +5835,7 @@ Messbedingungen, kurze native Pruefungen, Regressionen und Grenzen:
 
 **F33:** Sneak + Platzieren auf dem eigenen gezaehmten Tier oeffnet ein
 dunkel-goldenes Radialmenue mit Modellportraet, Herzen und Follow/Rest/None.
-Die bestehenden Belegungen sind umbelegbar (Standard Shift + B). Follow nutzt
+Die bestehenden Belegungen sind umbelegbar (Standard Shift + rechte Maustaste). Follow nutzt
 die vorhandene Navigation zu einem erreichbaren anwesenden Besitzer innerhalb
 24 m, ohne Teleport. Rest wartet mit weiterlaufender Physik, None erlaubt das
 normale autonome Verhalten. Besitzer, lebendes Tier, Reichweite, geladener

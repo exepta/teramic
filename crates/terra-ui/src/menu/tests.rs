@@ -1768,14 +1768,14 @@ fn mouse_rebinding_ignores_opening_click_and_reloads_typed_mouse_binding() {
     app.update();
     app.world_mut()
         .resource_mut::<ButtonInput<MouseButton>>()
-        .press(MouseButton::Right);
+        .press(MouseButton::Back);
     app.update();
     assert_eq!(
         app.world()
             .resource::<OptionsDraft>()
             .controls
             .binding(GameAction::Place),
-        InputBinding::Mouse(MouseButton::Right)
+        InputBinding::Mouse(MouseButton::Back)
     );
     command(&mut app, "apply");
     let path = app
@@ -1787,7 +1787,7 @@ fn mouse_rebinding_ignores_opening_click_and_reloads_typed_mouse_binding() {
         ControlsConfig::load(path)
             .unwrap()
             .binding(GameAction::Place),
-        InputBinding::Mouse(MouseButton::Right)
+        InputBinding::Mouse(MouseButton::Back)
     );
     cleanup(app);
 }

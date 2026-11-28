@@ -70,11 +70,14 @@ fn open(app: &mut App) {
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::ShiftLeft);
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyB);
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
     opening_frame(app.world_mut());
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
+        .reset_all();
+    app.world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>()
         .reset_all();
     update(app.world_mut());
 }
@@ -100,8 +103,8 @@ fn sneak_place_opens_only_owned_pets_and_blocks_the_same_opening_frame() {
     let mut normal = app(true);
     normal
         .world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyB);
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
     opening_frame(normal.world_mut());
     assert!(
         normal.world().resource::<PetMenuState>().id.is_none(),
@@ -228,8 +231,8 @@ fn radial_modifier_uses_the_existing_rebound_gameplay_binding() {
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::KeyV);
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyB);
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
     opening_frame(app.world_mut());
     update(app.world_mut());
     assert!(app.world().resource::<PetMenuView>().visible);

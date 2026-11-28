@@ -87,6 +87,9 @@ impl Default for GraphicsConfig {
     }
 }
 impl GraphicsConfig {
+    pub const MIN_LOD_DISTANCE: f32 = 0.4;
+    pub const MAX_LOD_DISTANCE: f32 = 2.0;
+
     pub fn from_client(client: &ClientConfig) -> Self {
         Self {
             blocks: client.blocks,
@@ -99,7 +102,8 @@ impl GraphicsConfig {
             fog_distance: client.fog_distance,
             chunk_animation: client.chunk_animation,
             tree_fall_animation: TreeFallAnimation::default(),
-            lod_distance: (client.lod_near_distance / 96.0).clamp(0.75, 2.0),
+            lod_distance: (client.lod_near_distance / 96.0)
+                .clamp(Self::MIN_LOD_DISTANCE, Self::MAX_LOD_DISTANCE),
             shadow_quality: ShadowQuality::High,
             cave_quality: CaveQuality::default(),
             water_quality: client.water_quality,
@@ -197,8 +201,8 @@ impl Config for GraphicsConfig {
             "Fog distance must be 0 (off) or up to 1.5",
         )?;
         ensure(
-            self.lod_distance.is_finite() && (0.75..=2.0).contains(&self.lod_distance),
-            "LOD distance must be 0.75..2.0",
+            (Self::MIN_LOD_DISTANCE..=Self::MAX_LOD_DISTANCE).contains(&self.lod_distance),
+            "LOD distance must be 0.4..2.0",
         )?;
         ensure(
             self.vegetation_density.is_finite() && (0.0..=1.0).contains(&self.vegetation_density),

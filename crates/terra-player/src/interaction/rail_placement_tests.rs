@@ -170,12 +170,7 @@ fn each_wood_switch_is_placed_as_its_own_handed_block_and_never_as_a_track_mode(
                     .resource::<Messages<BlockEditRequest>>()
                     .is_empty()
             );
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .reset_all();
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyB);
+            press_place(&mut app);
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -202,8 +197,8 @@ fn a_legacy_crossing_item_never_offers_or_sends_new_crossing_construction() {
         rails::CROSSING,
     ))));
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyB);
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
     app.update();
     let preview = app.world().resource::<PlacementPreview>();
     assert!(!preview.valid && preview.plan.is_none());
@@ -285,16 +280,23 @@ fn aim(app: &mut App, camera: Entity, eye: Vec3, point: Vec3) {
         .sync_external(transform.rotation);
 }
 fn press(app: &mut App, key: KeyCode) {
-    app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .reset_all();
+    release(app);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(key);
 }
+fn press_place(app: &mut App) {
+    release(app);
+    app.world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
+}
 fn release(app: &mut App) {
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
+        .reset_all();
+    app.world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>()
         .reset_all();
 }
 fn take_placement(app: &mut App) -> terra_network::client::RailPlacementRequest {
@@ -384,7 +386,7 @@ fn first_place_is_a_one_by_three_seed_in_every_wood_and_waits_for_its_exact_ack_
         assert!(plan.states.iter().all(|(_, state)| {
             state.is_some_and(|state| state.wood == wood && state.rail_curve.is_some())
         }));
-        press(&mut app, KeyCode::KeyB);
+        press_place(&mut app);
         app.update();
         let request = take_placement(&mut app);
         assert_eq!(
@@ -406,7 +408,7 @@ fn first_place_is_a_one_by_three_seed_in_every_wood_and_waits_for_its_exact_ack_
                 == Some(0))
         );
         // A second click cannot enqueue a duplicate starter while waiting.
-        press(&mut app, KeyCode::KeyB);
+        press_place(&mut app);
         app.update();
         assert!(
             app.world()
@@ -437,7 +439,7 @@ fn first_place_is_a_one_by_three_seed_in_every_wood_and_waits_for_its_exact_ack_
 #[test]
 fn a_replicated_seed_without_its_own_applied_ack_cannot_start_the_chain() {
     let (mut app, _, _) = floor_fixture(WoodSpecies::Birch);
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let request = take_placement(&mut app);
     let plan = app
@@ -480,7 +482,7 @@ fn a_replicated_seed_without_its_own_applied_ack_cannot_start_the_chain() {
 fn confirmed_seed_stretches_continuously_then_advances_only_after_accepted_replication() {
     use terra_network::{client::RailPlacementAction, protocol::session::EditOutcome};
     let (mut app, camera, _) = floor_fixture(WoodSpecies::Spruce);
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let seed_request = take_placement(&mut app);
     let seed = app
@@ -528,7 +530,7 @@ fn confirmed_seed_stretches_continuously_then_advances_only_after_accepted_repli
     );
     let destination = terra_world::rails::next_endpoint(&plan).unwrap();
     let hit = app.world().resource::<TargetBlock>().0.unwrap();
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let request = take_placement(&mut app);
     assert_eq!(
@@ -564,7 +566,7 @@ fn confirmed_seed_stretches_continuously_then_advances_only_after_accepted_repli
 #[test]
 fn existing_free_end_click_selects_it_without_any_automatic_extension_and_shift_cancels() {
     let (mut app, _, start, _) = connection_fixture();
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     assert_eq!(
         app.world().resource::<PlacementPreview>().rail_start,
@@ -578,8 +580,8 @@ fn existing_free_end_click_selects_it_without_any_automatic_extension_and_shift_
     );
     press(&mut app, KeyCode::ShiftLeft);
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyB);
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
     app.update();
     let preview = app.world().resource::<PlacementPreview>();
     assert!(preview.rail_start.is_none() && !preview.rail_waiting && preview.plan.is_none());
@@ -590,16 +592,16 @@ fn existing_free_end_click_selects_it_without_any_automatic_extension_and_shift_
 fn cancel_and_retry_with_the_same_action_cannot_be_rearmed_by_an_old_ack() {
     use terra_network::protocol::session::EditOutcome;
     let (mut app, _, _) = floor_fixture(WoodSpecies::Oak);
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let old = take_placement(&mut app);
     press(&mut app, KeyCode::ShiftLeft);
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyB);
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Right);
     app.update();
     assert!(!app.world().resource::<PlacementPreview>().rail_waiting);
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let fresh = take_placement(&mut app);
     assert_eq!(old.action, fresh.action);
@@ -628,7 +630,7 @@ fn cancel_and_retry_with_the_same_action_cannot_be_rearmed_by_an_old_ack() {
 fn rejected_extension_keeps_confirmed_start_and_r_does_not_erase_it() {
     use terra_network::protocol::session::EditOutcome;
     let (mut app, camera, start, _) = connection_fixture();
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     release(&mut app);
     let hit = terra_voxel::blocks::BlockHit {
@@ -644,7 +646,7 @@ fn rejected_extension_keeps_confirmed_start_and_r_does_not_erase_it() {
         Vec3::new(4.5, 2.5, 12.5),
         Vec3::new(4.5, 1.0, 15.5),
     );
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let request = take_placement(&mut app);
     release(&mut app);
@@ -671,7 +673,7 @@ fn rejected_extension_keeps_confirmed_start_and_r_does_not_erase_it() {
 fn item_or_input_changes_cancel_pending_before_a_late_receipt_can_select_an_endpoint() {
     for blocked in [false, true] {
         let (mut app, _, _) = floor_fixture(WoodSpecies::Oak);
-        press(&mut app, KeyCode::KeyB);
+        press_place(&mut app);
         app.update();
         let request = take_placement(&mut app);
         let plan = app
@@ -707,7 +709,7 @@ fn continuous_preview_uses_real_curved_and_rising_geometry_from_the_confirmed_se
         [([8, 0, 29], true, false), ([4, 1, 9], false, true)]
     {
         let (mut app, camera, item) = floor_fixture(WoodSpecies::Birch);
-        press(&mut app, KeyCode::KeyB);
+        press_place(&mut app);
         app.update();
         let request = take_placement(&mut app);
         let seed = app
@@ -781,7 +783,7 @@ fn continuous_preview_uses_real_curved_and_rising_geometry_from_the_confirmed_se
                 .iter()
                 .any(|(_, state)| state.is_some_and(|state| state.rail_curve.is_some()))
         }));
-        press(&mut app, KeyCode::KeyB);
+        press_place(&mut app);
         app.update();
         let extension = take_placement(&mut app);
         assert!(
@@ -804,7 +806,7 @@ fn a_confirmed_seed_previews_and_signs_a_real_target_beyond_ordinary_block_reach
             }
         }
     }
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let request = take_placement(&mut app);
     let seed = app
@@ -839,7 +841,7 @@ fn a_confirmed_seed_previews_and_signs_a_real_target_beyond_ordinary_block_reach
     assert!(preview.valid, "{:?}", preview.rail_error);
     let plan = preview.plan.clone().unwrap();
     let signature = terra_world::rails::connection_signature(&plan, start);
-    press(&mut app, KeyCode::KeyB);
+    press_place(&mut app);
     app.update();
     let request = take_placement(&mut app);
     assert!(
@@ -1007,7 +1009,7 @@ fn real_rail_preview_accepts_its_builder_inside_seed_curve_and_ramp_but_keeps_re
             .resource_mut::<ReplicatedPlayers>()
             .players
             .remove(&other);
-        press(&mut app, KeyCode::KeyB);
+        press_place(&mut app);
         app.update();
         let placement = take_placement(&mut app);
         assert!(matches!(

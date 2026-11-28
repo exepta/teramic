@@ -128,7 +128,7 @@ impl GameAction {
             Self::FlyDown => KeyCode::ShiftLeft,
             Self::Sprint => KeyCode::ControlLeft,
             Self::Precision => KeyCode::AltLeft,
-            Self::Place => KeyCode::KeyB,
+            Self::Place => return InputBinding::Mouse(MouseButton::Right),
             Self::Cursor => KeyCode::Backquote,
             Self::Pause => KeyCode::Escape,
             Self::Flight => KeyCode::KeyF,
@@ -1157,6 +1157,13 @@ mod debug_input_tests {
     #[test]
     fn debug_chord_cannot_place_but_plain_b_and_raw_ui_input_are_preserved() {
         let mut app = app();
+        let mut controls = ControlsConfig::default();
+        controls
+            .rebind(GameAction::Place, InputBinding::Key(KeyCode::KeyB))
+            .unwrap();
+        app.insert_resource(
+            ControlsConfig::from_toml(&toml::to_string(&controls).unwrap()).unwrap(),
+        );
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
             .press(KeyCode::KeyB);

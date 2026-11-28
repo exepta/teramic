@@ -108,9 +108,8 @@ pub(crate) fn install(app: &mut App) {
     state.total = state.icons.len() + state.textures.len() + state.audio.len() + 5;
     // Establish the screen before the first menu view/input update. No menu
     // button is displayed while the renderer and shared UI cache are warming.
-    app.world_mut()
-        .resource_mut::<terra_ui::menu::StartupProgress>()
-        .active = true;
+    app.insert_resource(state).add_systems(Update, warm);
+    crate::sessions::update_startup(app.world_mut());
     app.insert_resource(terra_ui::menu::MenuView {
         visible: true,
         loading: true,
@@ -119,7 +118,6 @@ pub(crate) fn install(app: &mut App) {
         cancel_connect: false,
         ..default()
     });
-    app.insert_resource(state).add_systems(Update, warm);
 }
 
 fn warm(world: &mut World) {

@@ -81,7 +81,6 @@ fn aim_at_ground(mut cameras: Query<&mut Transform, With<TerraCamera>>) {
 fn inject_blocked_input(
     mut test: ResMut<SettingsSmoke>,
     mut buttons: ResMut<ButtonInput<MouseButton>>,
-    mut keys: ResMut<ButtonInput<KeyCode>>,
     mut camera: ResMut<CameraInputState>,
 ) {
     if test.inject_click {
@@ -90,7 +89,7 @@ fn inject_blocked_input(
         // not the smoke mode's released cursor, must stop mining and placement.
         camera.captured = true;
         buttons.press(MouseButton::Left);
-        keys.press(KeyCode::KeyB);
+        buttons.press(MouseButton::Right);
     }
 }
 
@@ -204,8 +203,8 @@ fn step(world: &mut World, test: &mut SettingsSmoke) -> Result<(), String> {
                 .resource_mut::<ButtonInput<MouseButton>>()
                 .release(MouseButton::Left);
             world
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .release(KeyCode::KeyB);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .release(MouseButton::Right);
             send_event(world, "settings-cancel", None)?;
         }
         4 => {

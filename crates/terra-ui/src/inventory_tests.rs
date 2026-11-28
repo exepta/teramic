@@ -275,6 +275,10 @@ fn filtered_funnel_selects_exact_rgb_ghosts_without_moving_or_creating_items() {
 fn logistics_and_alchemy_clicks_open_the_existing_authorized_container_path() {
     for material in [152, 157, 159, 161, 162] {
         let mut app = app(GameMode::Survival);
+        app.world_mut()
+            .resource_mut::<ControlsConfig>()
+            .rebind(GameAction::Place, InputBinding::Key(KeyCode::KeyB))
+            .unwrap();
         let position = [2, 3, 4];
         let (section, local) = terra_voxel::global_to_section(position);
         let mut data = terra_voxel::BlockSection::empty(section).unwrap();

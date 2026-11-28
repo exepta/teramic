@@ -1360,6 +1360,14 @@ fn montage_availability_uses_the_drivers_current_station_after_travel() {
 #[test]
 fn train_interaction_respects_debug_chords_and_wheelbase_controls_are_local_and_bounded() {
     let mut app = app();
+    let mut controls = terra_core::ControlsConfig::default();
+    controls
+        .rebind(
+            GameAction::Place,
+            terra_core::InputBinding::Key(KeyCode::KeyB),
+        )
+        .unwrap();
+    app.insert_resource(controls);
     let mut state = None;
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()

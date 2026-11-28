@@ -3323,28 +3323,28 @@ mod input_tests {
         hold_binding(&mut world, default, true);
         assert!(
             world
-                .resource::<ButtonInput<KeyCode>>()
-                .pressed(KeyCode::KeyB)
+                .resource::<ButtonInput<MouseButton>>()
+                .pressed(MouseButton::Right)
         );
-        world.resource_mut::<ButtonInput<KeyCode>>().clear();
+        world.resource_mut::<ButtonInput<MouseButton>>().clear();
         hold_binding(&mut world, default, true);
         assert!(
             !world
-                .resource::<ButtonInput<KeyCode>>()
-                .just_pressed(KeyCode::KeyB)
+                .resource::<ButtonInput<MouseButton>>()
+                .just_pressed(MouseButton::Right)
         );
         hold_binding(&mut world, default, false);
         assert!(
             !world
-                .resource::<ButtonInput<KeyCode>>()
-                .pressed(KeyCode::KeyB)
+                .resource::<ButtonInput<MouseButton>>()
+                .pressed(MouseButton::Right)
         );
 
         let mut controls = terra_core::ControlsConfig::default();
         controls
             .rebind(
                 terra_core::GameAction::Place,
-                terra_core::InputBinding::Mouse(MouseButton::Right),
+                terra_core::InputBinding::Key(KeyCode::KeyB),
             )
             .unwrap();
         world.insert_resource(controls);
@@ -3352,14 +3352,14 @@ mod input_tests {
         hold_binding(&mut world, rebound, true);
         assert!(
             world
-                .resource::<ButtonInput<MouseButton>>()
-                .pressed(MouseButton::Right)
+                .resource::<ButtonInput<KeyCode>>()
+                .pressed(KeyCode::KeyB)
         );
         hold_binding(&mut world, rebound, false);
         assert!(
             !world
-                .resource::<ButtonInput<MouseButton>>()
-                .pressed(MouseButton::Right)
+                .resource::<ButtonInput<KeyCode>>()
+                .pressed(KeyCode::KeyB)
         );
         world.init_resource::<terra_core::DebugSettings>();
         world.init_resource::<Messages<terra_player::CaptureRequest>>();

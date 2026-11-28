@@ -676,6 +676,10 @@ pub fn build_app() -> Result<App, Box<dyn Error>> {
                 primary_window: Some(Window {
                     title: "TERAMIC".into(),
                     resolution: (client.width, client.height).into(),
+                    #[cfg(target_os = "windows")]
+                    position: bevy::window::WindowPosition::Centered(
+                        bevy::window::MonitorSelection::Primary,
+                    ),
                     present_mode: if client.vsync {
                         PresentMode::AutoVsync
                     } else {
@@ -783,6 +787,8 @@ pub fn build_app() -> Result<App, Box<dyn Error>> {
             app.world_mut()
                 .write_message(terra_ui::menu::SessionRequest::JoinAddress(address));
         }
+    } else if benchmark && benchmark_graphics.is_some() {
+        crate::sessions::install_frame_pacing(&mut app);
     }
 
     if render_diagnostics {

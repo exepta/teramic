@@ -666,14 +666,20 @@ fn apply_runtime(
 ) {
     let fullscreen = fullscreen_video_mode(world, graphics)
         .map_or(VideoModeSelection::Current, VideoModeSelection::Specific);
+    let center_window = cfg!(target_os = "windows")
+        && graphics.window_mode == WindowModeSetting::Windowed
+        && world
+            .get_resource::<GraphicsConfig>()
+            .is_none_or(|previous| graphics.display_changed(previous));
     let mut config = world.resource_mut::<GameConfig>();
     graphics.apply_to(&mut config.client);
     config.client.mouse_sensitivity = controls.mouse_sensitivity;
     world.insert_resource(graphics.clone());
     world.insert_resource(controls.clone());
     world.insert_resource(audio.clone());
-    let mut windows = world.query_filtered::<&mut Window, With<PrimaryWindow>>();
-    for mut window in windows.iter_mut(world) {
+    let mut windows =
+        world.query_filtered::<(&mut Window, Option<&OnMonitor>), With<PrimaryWindow>>();
+    for (mut window, monitor) in windows.iter_mut(world) {
         window
             .resolution
             .set_physical_resolution(graphics.width, graphics.height);
@@ -686,6 +692,12 @@ fn apply_runtime(
                 WindowMode::Fullscreen(MonitorSelection::Current, fullscreen)
             }
         };
+        if center_window {
+            let monitor = monitor.map_or(MonitorSelection::Primary, |monitor| {
+                MonitorSelection::Entity(monitor.0)
+            });
+            window.position.center(monitor);
+        }
     }
 }
 fn fullscreen_video_mode(world: &mut World, graphics: &GraphicsConfig) -> Option<VideoMode> {

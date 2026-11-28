@@ -2,6 +2,7 @@ use bevy::{
     app::AppExit,
     prelude::*,
     tasks::{IoTaskPool, Task, futures_lite::future},
+    time::TimeSystems,
 };
 use std::{
     collections::HashMap,
@@ -51,7 +52,7 @@ fn all_startup_barriers(world: &World) -> Result<bool, String> {
     Ok(catalog)
 }
 
-fn update_startup(world: &mut World) {
+pub(crate) fn update_startup(world: &mut World) {
     let preview_startup = world.get_resource::<terra_render::RenderPreviewStartup>();
     let ui_startup = world.get_resource::<crate::bootstrap::startup_ui::UiStartupAssets>();
     let active = preview_startup.is_some_and(|preview_startup| {
@@ -226,8 +227,12 @@ pub(crate) fn install(app: &mut App) {
             update.after(terra_world::streaming::StreamingSet::Dispatch),
         )
         .add_systems(PostUpdate, update_loading)
-        .add_systems(PreUpdate, update_streaming_limit)
-        .add_systems(Last, limit_fps);
+        .add_systems(PreUpdate, update_streaming_limit);
+    install_frame_pacing(app);
+}
+
+pub(crate) fn install_frame_pacing(app: &mut App) {
+    app.add_systems(First, limit_fps.before(TimeSystems));
 }
 fn update(world: &mut World) {
     update_startup(world);
@@ -670,12 +675,17 @@ fn fail(world: &mut World, error: String) {
     menu.status = "Session could not be opened".into();
     menu.quitting = false;
 }
+#[derive(Default)]
+struct FramePacing {
+    limit: u16,
+    deadline: Option<Instant>,
+}
+
 fn limit_fps(
     graphics: Res<terra_core::GraphicsConfig>,
     windows: Query<&Window>,
-    mut previous: Local<Option<Instant>>,
+    mut pacing: Local<FramePacing>,
 ) {
-    let now = Instant::now();
     static SMOKE: std::sync::LazyLock<bool> =
         std::sync::LazyLock::new(|| std::env::args().any(|arg| arg.starts_with("--smoke-test")));
     let limit = frame_limit(
@@ -687,15 +697,29 @@ fn limit_fps(
             )
         }),
     );
-    if limit != 0
-        && let Some(previous) = *previous
-    {
-        let budget = Duration::from_secs_f64(1.0 / f64::from(limit));
-        if let Some(remaining) = budget.checked_sub(now.duration_since(previous)) {
-            std::thread::sleep(remaining);
-        }
+    if limit == 0 {
+        *pacing = FramePacing::default();
+        return;
     }
-    *previous = Some(Instant::now());
+
+    let now = Instant::now();
+    let budget = Duration::from_secs_f64(1.0 / f64::from(limit));
+    let mut deadline = pacing
+        .deadline
+        .filter(|_| pacing.limit == limit)
+        .map_or(now, |previous| previous + budget);
+    // Keep the cadence across short sleep overshoots. Resynchronize after a
+    // missed interval so an extended stall doesn't queue catch-up frames.
+    if now.saturating_duration_since(deadline) >= budget {
+        deadline = now;
+    }
+    if now < deadline {
+        std::thread::sleep(deadline - now);
+    }
+    *pacing = FramePacing {
+        limit,
+        deadline: Some(deadline),
+    };
 }
 
 fn frame_limit(requested: u16, window: Option<(bool, bool)>) -> u16 {
