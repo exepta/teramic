@@ -10,8 +10,8 @@ mod tests;
 mod view;
 use bevy::prelude::*;
 pub use model::{
-    LoadingProgress, MenuAction, MenuDialog, MenuPage, MenuPaths, MenuState, ServerMenu,
-    SessionInfo, SessionRequest, StartupProgress, WorldCreateTab, WorldMenu,
+    DebugLogging, LoadingProgress, MenuAction, MenuDialog, MenuPage, MenuPaths, MenuState,
+    ServerMenu, SessionInfo, SessionRequest, StartupProgress, WorldCreateTab, WorldMenu,
 };
 pub use options::{AudioAudition, OptionsDraft, OptionsTab};
 pub use view::{DialogView, MenuView, OptionsView, ServersView, SessionView, WorldsView};
@@ -21,6 +21,7 @@ pub(crate) struct MenuInputSet;
 
 pub fn install(app: &mut App) {
     app.init_resource::<MenuState>()
+        .init_resource::<DebugLogging>()
         .init_resource::<MenuPaths>()
         .init_resource::<WorldMenu>()
         .init_resource::<ServerMenu>()

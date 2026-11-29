@@ -17,6 +17,7 @@ fn app() -> App {
     app.init_resource::<GameConfig>()
         .init_resource::<crate::hud_layout::HudLayout>()
         .init_resource::<MenuState>()
+        .init_resource::<DebugLogging>()
         .init_resource::<WorldMenu>()
         .init_resource::<ServerMenu>()
         .init_resource::<OptionsDraft>()
@@ -36,6 +37,25 @@ fn app() -> App {
     app.world_mut().spawn((Window::default(), PrimaryWindow));
     options::load_preferences(app.world_mut());
     app
+}
+
+#[test]
+fn debug_logging_is_opt_in_and_toggles_only_on_the_main_menu() {
+    let mut app = app();
+    assert!(!app.world().resource::<DebugLogging>().0);
+    command(&mut app, "toggle-debug-logging");
+    assert!(app.world().resource::<DebugLogging>().0);
+
+    command(&mut app, "options");
+    assert_eq!(app.world().resource::<MenuState>().page, MenuPage::Options);
+    command(&mut app, "toggle-debug-logging");
+    assert!(app.world().resource::<DebugLogging>().0);
+
+    command(&mut app, "back");
+    assert_eq!(app.world().resource::<MenuState>().page, MenuPage::Main);
+    command(&mut app, "toggle-debug-logging");
+    assert!(!app.world().resource::<DebugLogging>().0);
+    cleanup(app);
 }
 
 #[test]

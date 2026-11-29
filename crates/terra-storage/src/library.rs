@@ -23,9 +23,12 @@ impl WorldEntry {
         if !matches!(self.manifest.save_format_version, 1 | SAVE_FORMAT_VERSION) {
             return Err("Unsupported world save format".into());
         }
-        // Version 1.0.0 shares the region format. Its world settings and biome
-        // snapshots are decoded through their existing compatibility paths.
-        if self.game_version != env!("CARGO_PKG_VERSION") && self.game_version != "1.0.0" {
+        // Previous releases share the region format. Their world settings and
+        // biome snapshots are decoded through the existing compatibility paths.
+        if !matches!(
+            self.game_version.as_str(),
+            env!("CARGO_PKG_VERSION") | "1.0.0" | "1.1.0"
+        ) {
             return Err(format!("World requires game {}", self.game_version));
         }
         self.manifest.world.validate().map_err(|e| e.to_string())

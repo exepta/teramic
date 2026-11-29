@@ -39,6 +39,11 @@ pub struct MenuState {
     pub quitting: bool,
     pub profile_loaded: bool,
 }
+
+/// Session-only consent to capture a local diagnostic report.
+#[derive(Resource, Default)]
+pub struct DebugLogging(pub bool);
+
 impl MenuState {
     pub(crate) fn world_hud_active(&self) -> bool {
         self.world_audio_active()

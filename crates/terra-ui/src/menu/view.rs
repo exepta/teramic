@@ -54,6 +54,7 @@ pub struct MenuView {
     pub error: String,
     pub status: String,
     pub version: String,
+    pub debug_logging: bool,
     pub buttons: Vec<MenuButton>,
     pub cancel_connect: bool,
     pub in_game: bool,
@@ -1264,6 +1265,7 @@ pub(super) fn update(world: &mut World) {
             menu.status.clone()
         },
         version: format!("v{} (Early Access)", env!("CARGO_PKG_VERSION")),
+        debug_logging: world.resource::<DebugLogging>().0,
         cancel_connect: !menu.quitting && startup.is_none(),
         in_game: menu.session_active && page != MenuPage::Loading,
         buttons: if main {

@@ -260,13 +260,13 @@ impl Surface for NativeSurface {
         // This fence is only used to throttle acquisition on Windows. It is very important to
         // avoid bad frame pacing when the Vulkan driver is using a DXGI swapchain. See
         // https://github.com/gfx-rs/wgpu/issues/8310 and
-        // https://github.com/gfx-rs/wgpu/issues/8354 for more details.
-        // AMD's Windows driver can block here even with Immediate presentation
-        // (wgpu#9559). The acquire semaphore still synchronizes GPU rendering
-        // with the presentation engine. Keep the fence for VSync and other GPUs.
-        let amd_immediate = device.shared.vendor_id == crate::auxil::db::amd::VENDOR
-            && config.present_mode == wgt::PresentMode::Immediate;
-        let fence = if cfg!(target_os = "windows") && !amd_immediate {
+        // https://github.com/gfx-rs/wgpu/issues/8354 for more details. In other present modes it
+        // only adds acquire latency, see https://github.com/gfx-rs/wgpu/issues/9559.
+        let fence = if cfg!(target_os = "windows")
+            && matches!(
+                config.present_mode,
+                wgt::PresentMode::Fifo | wgt::PresentMode::FifoRelaxed
+            ) {
             let raw = unsafe {
                 device
                     .shared

@@ -266,6 +266,10 @@ fn command_action(world: &mut World, command: &str) -> Result<(), String> {
             });
             world.resource_mut::<MenuState>().status = "Surface command sent to server".into();
         }
+        "toggle-debug-logging" if world.resource::<MenuState>().page == MenuPage::Main => {
+            let mut logging = world.resource_mut::<DebugLogging>();
+            logging.0 = !logging.0;
+        }
         "singleplayer" => {
             world.resource_mut::<MenuState>().page = MenuPage::Worlds;
             library::refresh_worlds(world);

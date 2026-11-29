@@ -188,6 +188,19 @@ fn authored_grass_top_palette(color: vec3<f32>) -> vec3<f32> {
     return mix(color, vec3<f32>(0.17, 0.30, 0.045), 0.32);
 }
 
+@if(VERTEX_UVS_B)
+fn decode_surface_payload(encoded: f32) -> vec4<f32> {
+    // Each face stores an even tag plus wetness in [0, 1]. Decode at the
+    // middle of the reserved gap so interpolation rounding cannot turn
+    // the dry canopy flag (1024) into a full layer of snow.
+    let tag = u32(max(encoded + 0.5, 0.0)) >> 1u;
+    let wetness = clamp(encoded - f32(tag * 2u), 0.0, 1.0);
+    let snow = f32(tag & 255u) / 255.0;
+    let snow_sky = f32((tag >> 9u) & 1u);
+    let sheds_snow = f32((tag >> 10u) & 1u);
+    return vec4<f32>(wetness, snow, snow_sky, sheds_snow);
+}
+
 // Height, contact occlusion and albedo variation. World-anchored features survive
 // greedy faces, negative coordinates, section reloads and terrain LOD changes.
 fn block_profile(p: vec2<f32>, family: f32, upward: f32) -> vec3<f32> {
@@ -476,14 +489,12 @@ fn fragment(input: VertexOutput, @builtin(front_facing) front: bool) -> Fragment
     // Indoor stone stays matte even while the surrounding biome is raining.
     let exposed = clamp(input.uv_b.y, 0.0, 1.0);
     let shore = clamp(input.uv_b.y - 1.0, 0.0, 1.0);
-    let sheds_snow = floor(max(input.uv_b.x, 0.0) / 2048.0);
-    let eligible_surface = input.uv_b.x - sheds_snow * 2048.0;
-    let snow_sky_override = floor(max(eligible_surface, 0.0) / 1024.0);
-    let saved_surface = eligible_surface - snow_sky_override * 1024.0;
-    let snow_byte = floor(max(saved_surface, 0.0) * 0.5);
-    let saved_snow = snow_byte / 255.0;
-    let saved_water = saved_surface - snow_byte * 2.0;
-    var amount = max(clamp(saved_water, 0.0, 1.0), climate.x * exposed);
+    let saved = decode_surface_payload(input.uv_b.x);
+    let saved_water = saved.x;
+    let saved_snow = saved.y;
+    let snow_sky_override = saved.z;
+    let sheds_snow = saved.w;
+    var amount = max(saved_water, climate.x * exposed);
     // Negative exposure is an explicit submerged surface, not a dry indoor face.
     // Even a previously saved rain condition must not turn the lake bed glossy.
     if input.uv_b.y < -0.5 { amount = 0.0; }
@@ -508,8 +519,8 @@ fn fragment(input: VertexOutput, @builtin(front_facing) front: bool) -> Fragment
         * climate.y * film * upward * (1.0 - smoothstep(0.08, 0.45, footprint));
     pbr.N = normalize(pbr.N + vec3<f32>(ripple * 0.018, 0.0, ripple * 0.012));
     }
-    // Stored snow is decoded after UV interpolation. In ordinary dry terrain
-    // the mask is exactly zero, including on grass fringes and under trees.
+    // In ordinary dry terrain the mask is exactly zero, including on grass
+    // fringes and under trees.
     if saved_snow > 0.0 || (terra_weather.vegetation.y > 0.0 && terra_weather.grass.w > 0.0) {
         var frost = select(0.0, 1.0, saved_snow > 0.0);
 @if(VERTEX_COLORS) {

@@ -2,4 +2,9 @@
   <img id="start-menu-logo" class="painted-main-logo" src="tilt-ui://assets/menu-logo-182.png" alt="Teramic" />
   <div id="start-menu-actions" class="main-actions painted-main-actions">@for (button of localizedUi.menuView.buttons; track button.id) { <menu-button></menu-button> }</div>
 </div>
-<button id="character-open" class="character-menu-button" [title]="i18n.text_charakter_anpassen_ccb7dde436c0" onclick="menu_command"><icon name="user" size="26" /></button>
+<div class="main-menu-tools">
+  <button id="toggle-debug-logging" class="main-menu-tool debug-menu-button" [class.selected]="menuView.debug_logging" [title]="i18n.text_speichert_beim_beenden_einen_lokalen_4f8927b6ab84" onclick="menu_command">
+    @if (menuView.debug_logging) { {{ i18n.text_debug_an_4921a0b25648 }} } @else { {{ i18n.text_debug_aus_9e9bbf7598ab }} }
+  </button>
+  <button id="character-open" class="main-menu-tool character-menu-button" [title]="i18n.text_charakter_anpassen_ccb7dde436c0" onclick="menu_command"><icon name="user" size="26" /></button>
+</div>

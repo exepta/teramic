@@ -288,9 +288,9 @@ git -C ../../tilt-us/tilt-ui checkout --detach (Get-Content .github/tilt-ui-revi
 cargo run --locked --package terra-client --bin terra-client
 ```
 
-Unter Windows greift der lokale wgpu-Patch auf AMD-Grafikkarten mit Vulkan,
-wenn der Treiber bei deaktiviertem VSync den Präsentationsmodus Immediate
-wählt. Auf der getesteten RX 6700 XT liefert der Fenstermodus mit 2560×1440,
+Unter Windows vermeidet der lokale wgpu-Patch bei Vulkan im Präsentationsmodus
+Immediate oder Mailbox das Warten auf den CPU-seitigen Acquire-Fence.
+Auf der getesteten RX 6700 XT liefert der Fenstermodus mit 2560×1440,
 hohen Details und Sichtweite 12 in der Testszene im Schnitt rund 60 FPS mit
 dem Limit auf 60. Für höhere Bildraten lässt sich das Limit auf „Unbegrenzt“
 stellen. [Hintergrund zum wgpu-Patch](third_party/wgpu-hal/TERAMIC-PATCH.md)
