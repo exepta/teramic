@@ -23,19 +23,24 @@ const OAK_WIND: Vec4 = Vec4::new(0.043, 0.010, 0.85, 0.0);
 // real previous matrix, including on the first frame after a rotating fade.
 const TRANSLATED_CROWN: u32 = 0x544c4546;
 
-fn tag_translated_crowns(
-    mut commands: Commands,
-    changed: Query<
-        (Entity, &GlobalTransform, Option<&bevy::mesh::MeshTag>),
-        (
-            Or<(
-                With<WindFoliage>,
-                With<crate::meshing::shadows::LeafShadowProxy>,
-            )>,
-            Changed<GlobalTransform>,
-        ),
-    >,
-) {
+type ChangedCrowns<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static GlobalTransform,
+        Option<&'static bevy::mesh::MeshTag>,
+    ),
+    (
+        Or<(
+            With<WindFoliage>,
+            With<crate::meshing::shadows::LeafShadowProxy>,
+        )>,
+        Changed<GlobalTransform>,
+    ),
+>;
+
+fn tag_translated_crowns(mut commands: Commands, changed: ChangedCrowns) {
     use bevy::mesh::MeshTag;
     for (entity, transform, tag) in &changed {
         let translated = transform.affine().matrix3 == bevy::math::Mat3A::IDENTITY;

@@ -614,8 +614,7 @@ pub(crate) fn isolate_model(
     section: SectionPos,
     options: &RenderOptions,
     folded: super::lod::FoldedLeaves,
-    cell: [u32; 3],
-    half: Option<terra_world::slabs::HalfRemoval>,
+    (cell, half): ([u32; 3], Option<terra_world::slabs::HalfRemoval>),
 ) -> Result<(Vec<MeshBatch>, Vec<MeshBatch>), String> {
     let cell = cell.map(|value| value as i32);
     let mut model = snapshot
@@ -2389,8 +2388,7 @@ mod wood_tests {
             SectionPos::default(),
             &options,
             crate::meshing::lod::FoldedLeaves::FULL,
-            [0; 3],
-            None,
+            ([0; 3], None),
         )
         .unwrap();
         assert!(isolated.iter().any(|b| b.material == 0));
@@ -2698,8 +2696,7 @@ mod wood_tests {
                     conditions: Default::default(),
                 },
                 crate::meshing::lod::FoldedLeaves::FULL,
-                [0; 3],
-                None,
+                ([0; 3], None),
             )
             .unwrap();
             assert!(remaining.is_empty());
@@ -2889,8 +2886,7 @@ mod tests {
                     SectionPos::new(-1, 0, 1),
                     &options,
                     crate::meshing::lod::FoldedLeaves::FULL,
-                    cell,
-                    Some(half),
+                    (cell, Some(half)),
                 )
                 .unwrap();
                 for (batches, material, facing) in [

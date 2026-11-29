@@ -187,9 +187,7 @@ mod tests {
             },
         );
         sculpt::register(
-            &BlockLibrary {
-                blocks: vec![def].into(),
-            },
+            &BlockLibrary { blocks: vec![def] },
             &mut templates,
             &sculpt::ReferencePalette {
                 leaves: Some(3),

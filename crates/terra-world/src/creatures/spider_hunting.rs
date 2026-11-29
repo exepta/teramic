@@ -114,8 +114,7 @@ pub fn step(
         habitat,
         (index, false, false),
         den,
-        dt,
-        search,
+        (dt, search),
         navigation,
         |_| {},
     )
@@ -135,8 +134,7 @@ pub fn step_owned(
         habitat,
         (index, true, false),
         den,
-        dt,
-        search,
+        (dt, search),
         navigation,
         |_| {},
     )
@@ -147,8 +145,7 @@ pub fn cycle_step(
     habitat: &Habitat,
     access: (&FoodIndex, bool),
     den: [i64; 3],
-    dt: f32,
-    search: bool,
+    tick: (f32, bool),
     navigation: &mut super::navigation::Navigation,
     on_target: impl FnOnce(Meal),
 ) -> Option<Option<Meal>> {
@@ -157,8 +154,7 @@ pub fn cycle_step(
         habitat,
         (access.0, access.1, true),
         den,
-        dt,
-        search,
+        tick,
         navigation,
         on_target,
     )
@@ -169,8 +165,7 @@ fn step_with_access(
     habitat: &Habitat,
     access: (&FoodIndex, bool, bool),
     den: [i64; 3],
-    dt: f32,
-    search: bool,
+    (dt, search): (f32, bool),
     navigation: &mut super::navigation::Navigation,
     on_target: impl FnOnce(Meal),
 ) -> Option<Option<Meal>> {

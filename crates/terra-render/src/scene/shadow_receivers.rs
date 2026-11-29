@@ -94,8 +94,7 @@ impl Footprint {
         projection: &PerspectiveProjection,
         viewport: UVec2,
         camera: &GlobalTransform,
-        near: f32,
-        far: f32,
+        (near, far): (f32, f32),
         light_rotation: Quat,
         padding: f32,
         directional: bool,
@@ -216,6 +215,19 @@ type Casters<'w, 's> = Query<
     (With<Mesh3d>, Without<NoFrustumCulling>),
 >;
 
+type ReceiverCameras<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static Camera,
+        &'static Projection,
+        &'static GlobalTransform,
+        &'static ShadowFilteringMethod,
+    ),
+    (With<TerraCamera>, Without<bevy::light::VolumetricFog>),
+>;
+
 fn intersects_caster(hull: &Footprint, entity: Entity, casters: &Casters) -> bool {
     let Ok((bounds, model, kind, shadow)) = casters.get(entity) else {
         return true;
@@ -277,16 +289,7 @@ impl ReceiverWork {
 
 fn prune(
     culling: Res<ReceiverCulling>,
-    cameras: Query<
-        (
-            Entity,
-            &Camera,
-            &Projection,
-            &GlobalTransform,
-            &ShadowFilteringMethod,
-        ),
-        (With<TerraCamera>, Without<bevy::light::VolumetricFog>),
-    >,
+    cameras: ReceiverCameras,
     mut lights: Query<
         (
             &DirectionalLight,
@@ -344,8 +347,7 @@ fn prune(
                 projection,
                 viewport,
                 eye,
-                near_bound(config, index),
-                config.bounds[index],
+                (near_bound(config, index), config.bounds[index]),
                 rotation,
                 if culling.directional {
                     padding + light.shadow_depth_bias.abs()
@@ -381,8 +383,7 @@ mod tests {
             &projection(),
             UVec2::new(2560, 1440),
             &GlobalTransform::IDENTITY,
-            near,
-            far,
+            (near, far),
             Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2),
             padding,
             true,
@@ -526,8 +527,7 @@ mod tests {
                 &projection(),
                 UVec2::splat(1024),
                 eye,
-                0.,
-                16.,
+                (0., 16.),
                 sun,
                 0.1,
                 directional,
@@ -574,8 +574,7 @@ mod tests {
                 &projection,
                 viewport,
                 &GlobalTransform::IDENTITY,
-                0.,
-                16.,
+                (0., 16.),
                 Quat::IDENTITY,
                 0.,
                 true,
@@ -652,8 +651,7 @@ mod tests {
                     &projection(),
                     UVec2::new(2560, 1440),
                     &eye,
-                    start,
-                    end,
+                    (start, end),
                     light,
                     8. * cascade.texel_size,
                     true,

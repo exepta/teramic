@@ -131,7 +131,7 @@ fn courses(face: &mut Face, phase: usize) {
         .into_iter()
         .enumerate()
     {
-        let cuts = if (phase + row) % 2 == 0 {
+        let cuts = if (phase + row).is_multiple_of(2) {
             [0.29 + 0.019 * phase as f32, 0.66, 0.975]
         } else {
             [0.41 + 0.03 * phase as f32, 0.975, 0.975]
@@ -398,7 +398,7 @@ fn joinery(face: &mut Face, phase: usize, shingles: bool) {
         let seam = [0.33, 0.65, 0.51, 0.40][(row + phase) % 4];
         let split = [[0.020, seam - 0.009], [seam + 0.009, 0.980]];
         let whole = [[0.020, 0.980]];
-        let boards = if shingles || (row + phase) % 2 == 0 {
+        let boards = if shingles || (row + phase).is_multiple_of(2) {
             &split[..]
         } else {
             &whole[..]
@@ -434,7 +434,7 @@ fn weave(face: &mut Face, phase: usize) {
         for horizontal in [false, true] {
             let mut last = None;
             for (k, v) in [0.025, 0.20, 0.50, 0.80, 0.975].into_iter().enumerate() {
-                let high = ((k + n + phase) % 2 == 0) ^ horizontal;
+                let high = (k + n + phase).is_multiple_of(2) ^ horizontal;
                 let h = if k == 0 || k == 4 {
                     0.0
                 } else if high {

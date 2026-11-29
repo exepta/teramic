@@ -387,8 +387,7 @@ pub(super) fn update(
                     key.section,
                     &options,
                     folded,
-                    cell,
-                    key.half,
+                    (cell, key.half),
                 )?;
                 // A double chest shares its rendered shell, not its logical
                 // selection. Keep the unmined half in the replacement terrain.

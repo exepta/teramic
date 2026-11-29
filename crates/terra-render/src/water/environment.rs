@@ -149,8 +149,7 @@ pub(crate) fn update(
     mut published: ResMut<UnderwaterState>,
     mut cameras: Cameras,
     mut probe: Local<WaterProbe>,
-    mut previous_vision: Local<f32>,
-    mut previous_weather: Local<[f32; 3]>,
+    (mut previous_vision, mut previous_weather): (Local<f32>, Local<[f32; 3]>),
     (mut previous_offset, mut near_planes): ProjectionHistory,
 ) {
     let mut state = *published;

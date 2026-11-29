@@ -23,7 +23,9 @@ impl WorldEntry {
         if !matches!(self.manifest.save_format_version, 1 | SAVE_FORMAT_VERSION) {
             return Err("Unsupported world save format".into());
         }
-        if self.game_version != env!("CARGO_PKG_VERSION") {
+        // Version 1.0.0 shares the region format. Its world settings and biome
+        // snapshots are decoded through their existing compatibility paths.
+        if self.game_version != env!("CARGO_PKG_VERSION") && self.game_version != "1.0.0" {
             return Err(format!("World requires game {}", self.game_version));
         }
         self.manifest.world.validate().map_err(|e| e.to_string())
@@ -168,6 +170,7 @@ impl WorldLibrary {
         let path = self.resolve(entry.manifest.world.id)?;
         crate::manifest::protect_metadata(&path, entry.manifest.world.id)?;
         let mut entry = entry.clone();
+        entry.game_version = env!("CARGO_PKG_VERSION").into();
         entry.manifest.save_format_version = SAVE_FORMAT_VERSION;
         save_toml(
             &entry,
@@ -200,6 +203,7 @@ impl WorldLibrary {
         );
         entry.manifest.save_format_version = SAVE_FORMAT_VERSION;
         self.save(&entry)?;
+        entry.game_version = env!("CARGO_PKG_VERSION").into();
         Ok(entry)
     }
     pub fn delete(&self, id: WorldId) -> Result<(), String> {

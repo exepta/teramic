@@ -1179,7 +1179,15 @@ pub(crate) fn append_sculpture(
             } else {
                 (height, width)
             };
-            append_rectangle(batches, unit, material, minimum, w, h, tangent, Some(shape))?;
+            append_rectangle(
+                batches,
+                unit,
+                material,
+                minimum,
+                [w, h],
+                tangent,
+                Some(shape),
+            )?;
         }
     } else {
         append_core(batches, unit, &shape.core, Some(shape))?;
@@ -1485,14 +1493,9 @@ fn append_core(
                     slot,
                     minimum,
                     if vertical_u {
-                        height
+                        [height, face.height as f32]
                     } else {
-                        face.width as f32
-                    },
-                    if vertical_u {
-                        face.height as f32
-                    } else {
-                        height
+                        [face.width as f32, height]
                     },
                     tangent,
                     shape,
@@ -1506,8 +1509,7 @@ fn append_core(
         face,
         material,
         face.minimum.map(|v| v as f32),
-        face.width as f32,
-        face.height as f32,
+        [face.width as f32, face.height as f32],
         tangent,
         shape,
     )
@@ -1518,8 +1520,7 @@ fn append_rectangle(
     face: BlockFace,
     material: usize,
     minimum: [f32; 3],
-    width: f32,
-    height: f32,
+    [width, height]: [f32; 2],
     tangent: Option<[f32; 4]>,
     shape: Option<&crate::blocks::sculpt::SculptedBlock>,
 ) -> Result<(), String> {

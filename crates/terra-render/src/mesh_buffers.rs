@@ -401,8 +401,13 @@ mod tests {
 
     #[test]
     fn device_limit_preserves_smaller_smoke_caps_and_dedicated_allocations() {
-        let mut settings = MeshAllocatorSettings::default();
-        settings.growth_factor = 2.0;
+        let mut settings = MeshAllocatorSettings {
+            slab_allocator_settings: bevy::render::slab_allocator::SlabAllocatorSettings {
+                growth_factor: 2.0,
+                ..default()
+            },
+            ..default()
+        };
         limit_slab_size(&mut settings, 128 * MIB);
         assert_eq!(limits(&settings), (MIB, 128 * MIB, 128 * MIB, 2.0));
         configure_slab_cap(&mut settings, true, Some("32")).unwrap();

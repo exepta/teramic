@@ -54,9 +54,7 @@ fn sculpted_palette_loads_tiled_pbr_and_opens_each_canopy_in_mesh_depth_and_colo
         }
     }
     assets.load_reference_materials(&server, &mut materials);
-    assets.library = Some(BlockLibrary {
-        blocks: blocks.into(),
-    });
+    assets.library = Some(BlockLibrary { blocks });
     let mut state = bevy::ecs::system::SystemState::<SourceAssets>::new(app.world_mut());
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
     loop {
@@ -316,8 +314,18 @@ fn canopy_sight_lines(
             }
             let lo = a.0.min(b.0).min(c.0) * GRID as f32;
             let hi = a.0.max(b.0).max(c.0) * GRID as f32;
-            for y in lo.y.max(0.0) as usize..(hi.y.ceil() as usize).min(GRID) {
-                for x in lo.x.max(0.0) as usize..(hi.x.ceil() as usize).min(GRID) {
+            for (y, row) in covered
+                .iter_mut()
+                .enumerate()
+                .take(hi.y.ceil() as usize)
+                .skip(lo.y.max(0.0) as usize)
+            {
+                for (x, cell) in row
+                    .iter_mut()
+                    .enumerate()
+                    .take(hi.x.ceil() as usize)
+                    .skip(lo.x.max(0.0) as usize)
+                {
                     let p = (Vec2::new(x as f32 + 0.5, y as f32 + 0.5) / GRID as f32) - a.0;
                     let (u, v) = (p.perp_dot(ac) / area, ab.perp_dot(p) / area);
                     if u.min(v) < 0.0 || u + v > 1.0 {
@@ -325,8 +333,7 @@ fn canopy_sight_lines(
                     }
                     let uv = (a.1 + (b.1 - a.1) * u + (c.1 - a.1) * v).rem_euclid(Vec2::ONE) * size;
                     let texel = (uv.y as usize * art.width() as usize + uv.x as usize) * 4;
-                    covered[y][x] |=
-                        material.alpha_mode == AlphaMode::Opaque || data[texel + 3] >= 128;
+                    *cell |= material.alpha_mode == AlphaMode::Opaque || data[texel + 3] >= 128;
                 }
             }
         }

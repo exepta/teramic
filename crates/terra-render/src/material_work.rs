@@ -46,7 +46,7 @@ fn guard<M: Material>(app: &mut App, serial: bool) {
             .filter_map(|(key, system, _)| {
                 if system.system_type() == specialization {
                     Some((key, true))
-                } else if &*system.name() == mark {
+                } else if *system.name() == mark {
                     Some((key, false))
                 } else {
                     None
