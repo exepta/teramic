@@ -123,7 +123,7 @@ fn sprays(
     for (i, &(u, v, angle, count)) in sprays.iter().enumerate() {
         let noise = |salt| variation(side, variant, i * 32 + salt);
         let root = Vec2::new(u, v) + Vec2::new(noise(1) - 0.5, noise(2) - 0.5) * 0.065;
-        let mirror = (variant + side) % 2 != 0;
+        let mirror = !(variant + side).is_multiple_of(2);
         let root = if mirror {
             Vec2::new(1.0 - root.x, root.y)
         } else {
@@ -144,7 +144,7 @@ fn sprays(
             let key = i * 5 + j;
             let length = 0.195 + 0.081 * noise(7 + j);
             let width = length * (0.32 + 0.09 * noise(10 + j));
-            let height = if (key + variant + side) % 7 == 0 {
+            let height = if (key + variant + side).is_multiple_of(7) {
                 0.151 + 0.013 * noise(13 + j)
             } else {
                 0.038 + 0.101 * noise(13 + j)
@@ -211,7 +211,7 @@ fn blade(
     let side = patch.side;
     let variant = patch.variant;
     let across = Vec2::new(-along.y, along.x);
-    let profile = if (key + variant + side) % 3 == 0 {
+    let profile = if (key + variant + side).is_multiple_of(3) {
         FIVE_LOBES
     } else {
         THREE_LOBES
@@ -263,7 +263,7 @@ fn blade(
                 + along * (length * (t + (0.08 + 0.09 * skew) * wt))
                 + across * (width * (wt * 0.965 + 0.15 * t * skew));
             let h = height * t + (0.021 + 0.004 * t) * 0.5 - 0.004 * t;
-            let depth = if side % 2 == 0 { -h } else { 1. + h };
+            let depth = if side.is_multiple_of(2) { -h } else { 1. + h };
             match side / 2 {
                 0 => [depth, p.y, p.x],
                 1 => [p.x, depth, p.y],

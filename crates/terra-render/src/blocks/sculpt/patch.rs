@@ -45,7 +45,11 @@ impl FacePatch {
         };
         let world = points.map(|[u, v, depth]| {
             let mut p = Vec3::ZERO;
-            p[axis] = if side % 2 == 0 { depth } else { 1.0 - depth };
+            p[axis] = if side.is_multiple_of(2) {
+                depth
+            } else {
+                1.0 - depth
+            };
             p[u_axis] = u;
             p[v_axis] = v;
             p
@@ -77,7 +81,7 @@ impl FacePatch {
             };
             let reverse = match outward {
                 None => matches!(side, 1 | 3 | 4),
-                Some(front) => ((normal[axis] > 0.0) == (side % 2 != 0)) != front,
+                Some(front) => ((normal[axis] > 0.0) != side.is_multiple_of(2)) != front,
             };
             if reverse {
                 normal = -normal;

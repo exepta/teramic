@@ -613,7 +613,7 @@ fn turf_inclusions(mesh: &mut FacePatch) {
 fn pebbles(mesh: &mut FacePatch) {
     // A short course of broad cobbles interlocks with two finer courses.
     // The shallow separate shoulder keeps every stone's crown blunt.
-    let courses = if mesh.variant % 2 == 0 {
+    let courses = if mesh.variant.is_multiple_of(2) {
         [3, 4, 2, 3]
     } else {
         [4, 2, 3, 3]
@@ -688,7 +688,7 @@ fn pebbles(mesh: &mut FacePatch) {
 /// narrow, tapering fracture across its face.
 fn road_surface(mesh: &mut FacePatch) {
     let offset = 0.27 + 0.43 * mesh.noise(3);
-    let rotate = mesh.variant % 2 != 0;
+    let rotate = !mesh.variant.is_multiple_of(2);
     let point = |u, v, d| if rotate { [v, u, d] } else { [u, v, d] };
     let mut previous: Option<[Point; 5]> = None;
     for (i, u) in [0.012, 0.24, 0.57, 0.79, 0.988].into_iter().enumerate() {
@@ -1097,7 +1097,7 @@ fn radiating_gills(mesh: &mut FacePatch) {
         let p = c.lerp(rim[i], r);
         [p.x, p.y, depth]
     };
-    let h = |i: usize| if i % 2 == 0 { -0.064 } else { -0.009 };
+    let h = |i: usize| if i.is_multiple_of(2) { -0.064 } else { -0.009 };
     for i in 0..16 {
         let j = (i + 1) % 16;
         let a = ring(i, 0.90, h(i));
