@@ -206,8 +206,7 @@ fn scheduled_hunt_reaches_real_food_even_when_not_starving_and_waiting_still_fal
             &h,
             (&food, true),
             [2, 7, 7],
-            0.1,
-            true,
+            (0.1, true),
             &mut nav,
             |_| {}
         ),

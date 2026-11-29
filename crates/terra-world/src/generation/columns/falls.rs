@@ -67,7 +67,9 @@ impl SectionGenerator {
                 let c = idx(nx, nz)
                     .map(|j| &columns[j])
                     .unwrap_or_else(|| border.entry([nx, nz]).or_insert_with(|| sample(nx, nz)));
-                (c.water_level.is_some() || c.cave.water.is_some()).then(|| *c)
+                (c.water_level.is_some() || c.cave.water.is_some())
+                    .then_some(c)
+                    .copied()
             };
             for (dx, dz) in [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)] {
                 let nx = x + dx;

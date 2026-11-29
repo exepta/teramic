@@ -1434,8 +1434,7 @@ pub(super) fn tick(
                                     &habitat,
                                     (index, owned),
                                     den.anchor,
-                                    dt,
-                                    search,
+                                    (dt, search),
                                     &mut schedule.navigation,
                                     |target| {
                                         if let terra_world::creatures::spider_hunting::Meal::Creature(target) = target

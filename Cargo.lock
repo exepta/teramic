@@ -8513,7 +8513,7 @@ dependencies = [
 
 [[package]]
 name = "terra-building-editor"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "serde",
@@ -8532,7 +8532,7 @@ dependencies = [
 
 [[package]]
 name = "terra-client"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "indexmap",
@@ -8555,7 +8555,7 @@ dependencies = [
 
 [[package]]
 name = "terra-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "bevy_math",
@@ -8570,7 +8570,7 @@ dependencies = [
 
 [[package]]
 name = "terra-network"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "avian3d",
  "bevy",
@@ -8588,7 +8588,7 @@ dependencies = [
 
 [[package]]
 name = "terra-physics"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "avian3d",
  "bevy",
@@ -8599,7 +8599,7 @@ dependencies = [
 
 [[package]]
 name = "terra-player"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "avian3d",
  "bevy",
@@ -8612,7 +8612,7 @@ dependencies = [
 
 [[package]]
 name = "terra-render"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "blake3",
@@ -8631,7 +8631,7 @@ dependencies = [
 
 [[package]]
 name = "terra-server"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "ctrlc",
@@ -8645,7 +8645,7 @@ dependencies = [
 
 [[package]]
 name = "terra-storage"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "postcard",
  "serde",
@@ -8658,7 +8658,7 @@ dependencies = [
 
 [[package]]
 name = "terra-ui"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "fluent-bundle",
@@ -8677,7 +8677,7 @@ dependencies = [
 
 [[package]]
 name = "terra-voxel"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "block-mesh",
  "serde",
@@ -8687,7 +8687,7 @@ dependencies = [
 
 [[package]]
 name = "terra-world"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bevy",
  "bevy_math",

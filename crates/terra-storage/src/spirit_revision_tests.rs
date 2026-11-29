@@ -179,6 +179,58 @@ fn actual_legacy_library_toml_keeps_its_revision_when_loaded_played_and_saved() 
 }
 
 #[test]
+fn version_1_0_0_world_opens_and_keeps_its_generation_settings_and_edits() {
+    let directory = Directory::new();
+    let library = WorldLibrary {
+        root: directory.0.clone(),
+    };
+    let id = WorldId(100);
+    let world = WorldConfig {
+        id,
+        seed: WorldSeed(7678),
+        ecology_revision: 11,
+        structures_revision: 15,
+        biome_definitions: Some(BiomeDefinitions::default()),
+        ..Default::default()
+    };
+    let entry = WorldEntry {
+        title: "Version 1.0 World".into(),
+        game_version: "1.0.0".into(),
+        mode: GameMode::Survival,
+        last_played: None,
+        manifest: WorldManifest::new(world.clone()),
+    };
+    let path = library.root.join(&entry.title);
+    fs::create_dir_all(&path).unwrap();
+    let mut legacy = toml::Value::try_from(&entry).unwrap();
+    legacy["manifest"]["world"]["biome_definitions"]["entries"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(10);
+    save_toml(&legacy, path.join("world.toml")).unwrap();
+
+    let mut journal = terra_world::edits::EditJournal::default();
+    let edited = [37, 32, -91];
+    journal.record(edited, 27).unwrap();
+    save_edits(&path, id, &journal).unwrap();
+
+    let (listed, errors) = library.list().unwrap();
+    assert!(errors.is_empty());
+    assert_eq!(listed[0].game_version, "1.0.0");
+    listed[0].compatible().unwrap();
+    let played = library.mark_played(id).unwrap();
+    let reloaded = library.load(id).unwrap();
+    assert!(played.last_played.is_some());
+    assert_eq!(played.game_version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(reloaded.game_version, played.game_version);
+    assert_eq!(reloaded.manifest.world, world);
+    assert_eq!(
+        crate::load_edits(&path, id).unwrap().block(edited),
+        Some(27)
+    );
+}
+
+#[test]
 fn nine_profile_spirit_world_retains_zero_blood_revision_across_restarts() {
     let directory = Directory::new();
     fs::create_dir_all(&directory.0).unwrap();
