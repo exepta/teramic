@@ -240,6 +240,10 @@ fn dry_surface_variant_preserves_stock_pbr_without_detail_or_weather_work() {
                 assert!(body.contains("apply_pbr_lighting"));
                 assert!(body.contains("main_pass_post_lighting_processing"));
             }
+            assert_eq!(
+                body.contains("decode_surface_payload(input.uv_b.x)"),
+                payload
+            );
             if payload {
                 for operation in ["block_profile", "saved_water", "saved_snow", "film"] {
                     assert!(body.contains(operation), "Lost surface work {operation}");
@@ -260,6 +264,68 @@ fn dry_surface_variant_preserves_stock_pbr_without_detail_or_weather_work() {
                     );
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn surface_payload_decodes_snow_flags_after_interpolation_rounding() {
+    use wesl::syntax::{DeclarationKind, GlobalDeclaration, Statement, TranslationUnit};
+
+    let source = include_str!("../../../assets/shaders/terra_wet_surface.wesl");
+    let module = source.parse::<TranslationUnit>().unwrap();
+    let decoder = module
+        .global_declarations
+        .iter()
+        .find_map(|declaration| match &**declaration {
+            GlobalDeclaration::Function(function)
+                if function.ident.name().as_str() == "decode_surface_payload" =>
+            {
+                Some(function)
+            }
+            _ => None,
+        })
+        .unwrap();
+    // Evaluate the shader's own arithmetic with WGSL const assertions so CI
+    // covers the interpolation boundary without requiring a graphics adapter.
+    let (result, calculations) = decoder.body.statements.split_last().unwrap();
+    let Statement::Return(result) = &**result else {
+        panic!("Expected decoder return value");
+    };
+    let result = result.expression.as_ref().unwrap();
+    let constants = calculations
+        .iter()
+        .map(|statement| {
+            let Statement::Declaration(declaration) = &**statement else {
+                panic!("Expected a pure decoder calculation");
+            };
+            let mut declaration = declaration.clone();
+            declaration.kind = DeclarationKind::Const;
+            declaration.to_string()
+        })
+        .collect::<String>();
+
+    for (encoded, wetness, snow_byte, snow_sky, sheds_snow) in [
+        (0.0_f32, 0.0_f32, 0, 0, 0),
+        (1.0, 1.0, 0, 0, 0),
+        (1024.0, 0.0, 0, 1, 0),
+        (1024.5, 0.5, 0, 1, 0),
+        (1280.0, 0.0, 128, 1, 0),
+        (1535.0, 1.0, 255, 1, 0),
+        (2048.0, 0.0, 0, 0, 1),
+    ] {
+        for input in [encoded.next_down(), encoded, encoded.next_up()] {
+            let wgsl = format!(
+                "const encoded = {input:?}f;\n{constants}\n\
+                 const saved = {result};\n\
+                 const_assert abs(saved.x - {wetness:?}f) < 0.001;\n\
+                 const_assert saved.y == f32({snow_byte}u) / 255.0;\n\
+                 const_assert saved.z == f32({snow_sky}u);\n\
+                 const_assert saved.w == f32({sheds_snow}u);"
+            );
+            naga::front::wgsl::parse_str(&wgsl).unwrap_or_else(|error| {
+                panic!("Encoded surface {input}: {}", error.emit_to_string(&wgsl));
+            });
         }
     }
 }

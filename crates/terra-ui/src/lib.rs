@@ -24,6 +24,7 @@ mod kingdom;
 mod localization;
 pub use localization::localized_text;
 pub mod menu;
+pub use menu::DebugLogging;
 pub mod minimap;
 mod mob_health;
 mod npc_work;

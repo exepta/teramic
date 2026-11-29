@@ -52,8 +52,9 @@ pub(crate) fn surface_grading() -> bevy::render::view::ColorGrading {
             ..default()
         },
         shadows: ColorGradingSection {
+            // Bevy pivots contrast at 0.5 in linear HDR. Above 1.0 it can
+            // clip ambient-lit bark and leaves to black before tonemapping.
             gain: 1.2,
-            contrast: 1.025,
             saturation: 1.015,
             ..default()
         },
@@ -260,9 +261,10 @@ mod tests {
         assert!(super::surface_fog_range(192.0, 1.4).0 < super::surface_fog_range(192.0, 1.5).0);
     }
     #[test]
-    fn shadow_lift_is_twenty_percent_without_global_exposure_change() {
+    fn shadow_gain_preserves_low_hdr_values_without_changing_global_exposure() {
         let grading = super::surface_grading();
         assert_eq!(grading.shadows.gain, 1.2);
+        assert_eq!(grading.shadows.contrast, 1.0);
         assert_eq!(grading.midtones.gain, 1.0);
         assert_eq!(grading.highlights.gain, 1.0);
         assert_eq!(grading.global.exposure, 0.0);

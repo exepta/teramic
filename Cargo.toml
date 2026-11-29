@@ -4,7 +4,7 @@ members = ["apps/client", "apps/server", "apps/building-editor", "crates/*"]
 default-members = ["apps/client", "apps/server"]
 
 [workspace.package]
-version = "1.1.0"
+version = "1.1.1"
 edition = "2024"
 rust-version = "1.97.1"
 license = "MIT OR Apache-2.0"
@@ -89,5 +89,5 @@ codegen-units = 1
 strip = "debuginfo"
 
 [patch.crates-io]
-# Temporary fix for the AMD Vulkan Immediate acquire stalls on Windows (wgpu#9559).
+# Windows Vulkan acquire-fence backport (wgpu#10714).
 wgpu-hal = { path = "third_party/wgpu-hal" }

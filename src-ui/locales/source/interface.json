@@ -440,6 +440,21 @@
     "en": "Character type"
   },
   {
+    "source": "Debug an",
+    "de": "Debug an",
+    "en": "Debug on"
+  },
+  {
+    "source": "Debug aus",
+    "de": "Debug aus",
+    "en": "Debug off"
+  },
+  {
+    "source": "Speichert beim Beenden einen lokalen Bericht im Ordner diagnostics.",
+    "de": "Speichert beim Beenden einen lokalen Bericht im Ordner diagnostics.",
+    "en": "Saves a local report in the diagnostics folder when the game closes."
+  },
+  {
     "source": "Choose Biome",
     "de": "Biom wählen",
     "en": "Choose biome"

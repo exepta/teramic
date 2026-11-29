@@ -5,5 +5,16 @@
 .brand-lockup p { font-size: 13px; color: #ead59e; margin: 0; }
 .brand-rule { height: 2px; width: 180px; background-color: #bca16b; }
 .pause-title { text-align: center; color: #f3e4c4; margin: 0; font-size: 24px; }
-.character-menu-button { position: absolute; left: auto; right: 30px; bottom: 28px; width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; align-items: center; border: 2px solid #a77d49; border-radius: 7px; color: #f4d5a8; background-color: #302118ed; }
-.character-menu-button:hover { background-color: #563a25; border-color: #cda46c; }
+/* Keep the corner controls clickable over the scrollable page message. */
+.main-menu-tools { position: absolute; right: 30px; bottom: 28px; display: flex; flex-direction: row; align-items: center; gap: 8px; z-index: 1; }
+.main-menu-tool { height: 56px; min-height: 56px; justify-content: center; align-items: center; border: 2px solid #a77d49; border-radius: 7px; color: #f4d5a8; background-color: #302118ed; }
+.main-menu-tool:hover { background-color: #563a25; border-color: #cda46c; }
+.character-menu-button { width: 56px; padding: 0; }
+.debug-menu-button { min-width: 112px; padding: 0 12px; font-size: 14px; }
+.debug-menu-button.selected { background-color: #563a25; border-color: #e8bb78; color: #ffe8b8; }
+@media (max-height: 540px) {
+  .main-menu-tools { right: 18px; bottom: 12px; gap: 6px; }
+  .main-menu-tool { height: 44px; min-height: 44px; }
+  .character-menu-button { width: 44px; }
+  .debug-menu-button { min-width: 100px; }
+}

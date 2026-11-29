@@ -5898,6 +5898,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38bf9645c8b145698bb0b18a4637dcacbc421ea49bef2317e4fd8065a387cf21"
 
 [[package]]
+name = "ntapi"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae"
+dependencies = [
+ "winapi",
+]
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6232,6 +6241,16 @@ dependencies = [
  "block2 0.6.2",
  "libc",
  "objc2 0.6.5",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-io-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
+dependencies = [
+ "libc",
  "objc2-core-foundation",
 ]
 
@@ -8483,6 +8502,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "sysinfo"
+version = "0.39.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2071df9448915b71c4fe6d25deaf1c22f12bd234f01540b77312bb8e41361e6"
+dependencies = [
+ "libc",
+ "memchr",
+ "ntapi",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "windows",
+]
+
+[[package]]
 name = "taffy"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8513,7 +8546,7 @@ dependencies = [
 
 [[package]]
 name = "terra-building-editor"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "serde",
@@ -8532,11 +8565,12 @@ dependencies = [
 
 [[package]]
 name = "terra-client"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "indexmap",
  "serde_json",
+ "sysinfo",
  "terra-core",
  "terra-network",
  "terra-physics",
@@ -8555,7 +8589,7 @@ dependencies = [
 
 [[package]]
 name = "terra-core"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "bevy_math",
@@ -8570,7 +8604,7 @@ dependencies = [
 
 [[package]]
 name = "terra-network"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "avian3d",
  "bevy",
@@ -8588,7 +8622,7 @@ dependencies = [
 
 [[package]]
 name = "terra-physics"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "avian3d",
  "bevy",
@@ -8599,7 +8633,7 @@ dependencies = [
 
 [[package]]
 name = "terra-player"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "avian3d",
  "bevy",
@@ -8612,7 +8646,7 @@ dependencies = [
 
 [[package]]
 name = "terra-render"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "blake3",
@@ -8631,7 +8665,7 @@ dependencies = [
 
 [[package]]
 name = "terra-server"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "ctrlc",
@@ -8645,7 +8679,7 @@ dependencies = [
 
 [[package]]
 name = "terra-storage"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "postcard",
  "serde",
@@ -8658,7 +8692,7 @@ dependencies = [
 
 [[package]]
 name = "terra-ui"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "fluent-bundle",
@@ -8677,7 +8711,7 @@ dependencies = [
 
 [[package]]
 name = "terra-voxel"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "block-mesh",
  "serde",
@@ -8687,7 +8721,7 @@ dependencies = [
 
 [[package]]
 name = "terra-world"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bevy",
  "bevy_math",

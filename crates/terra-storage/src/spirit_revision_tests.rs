@@ -180,6 +180,18 @@ fn actual_legacy_library_toml_keeps_its_revision_when_loaded_played_and_saved() 
 
 #[test]
 fn version_1_0_0_world_opens_and_keeps_its_generation_settings_and_edits() {
+    assert_release_world_opens_and_keeps_settings_and_edits("1.0.0", Some(10));
+}
+
+#[test]
+fn version_1_1_0_world_opens_and_keeps_its_generation_settings_and_edits() {
+    assert_release_world_opens_and_keeps_settings_and_edits("1.1.0", None);
+}
+
+fn assert_release_world_opens_and_keeps_settings_and_edits(
+    version: &str,
+    legacy_biome_profile_count: Option<usize>,
+) {
     let directory = Directory::new();
     let library = WorldLibrary {
         root: directory.0.clone(),
@@ -194,8 +206,8 @@ fn version_1_0_0_world_opens_and_keeps_its_generation_settings_and_edits() {
         ..Default::default()
     };
     let entry = WorldEntry {
-        title: "Version 1.0 World".into(),
-        game_version: "1.0.0".into(),
+        title: format!("Version {version} World"),
+        game_version: version.into(),
         mode: GameMode::Survival,
         last_played: None,
         manifest: WorldManifest::new(world.clone()),
@@ -203,10 +215,12 @@ fn version_1_0_0_world_opens_and_keeps_its_generation_settings_and_edits() {
     let path = library.root.join(&entry.title);
     fs::create_dir_all(&path).unwrap();
     let mut legacy = toml::Value::try_from(&entry).unwrap();
-    legacy["manifest"]["world"]["biome_definitions"]["entries"]
-        .as_array_mut()
-        .unwrap()
-        .truncate(10);
+    if let Some(count) = legacy_biome_profile_count {
+        legacy["manifest"]["world"]["biome_definitions"]["entries"]
+            .as_array_mut()
+            .unwrap()
+            .truncate(count);
+    }
     save_toml(&legacy, path.join("world.toml")).unwrap();
 
     let mut journal = terra_world::edits::EditJournal::default();
@@ -216,7 +230,7 @@ fn version_1_0_0_world_opens_and_keeps_its_generation_settings_and_edits() {
 
     let (listed, errors) = library.list().unwrap();
     assert!(errors.is_empty());
-    assert_eq!(listed[0].game_version, "1.0.0");
+    assert_eq!(listed[0].game_version, version);
     listed[0].compatible().unwrap();
     let played = library.mark_played(id).unwrap();
     let reloaded = library.load(id).unwrap();

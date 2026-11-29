@@ -666,6 +666,7 @@ pub fn build_app() -> Result<App, Box<dyn Error>> {
             })
             .set(LogPlugin {
                 filter: effective_log_filter(&client.log_filter),
+                custom_layer: crate::debug_logging::log_layer,
                 ..default()
             })
             .set(AssetPlugin {

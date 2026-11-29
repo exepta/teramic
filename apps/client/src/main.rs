@@ -22,6 +22,7 @@ mod crusher_audio;
 mod crusher_smoke;
 mod custom_smoke;
 mod daylight_smoke;
+mod debug_logging;
 mod diagnostic_report;
 mod drop_smoke;
 mod ecology_smoke;
@@ -107,7 +108,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().any(|argument| argument == "--verify-package") {
         return package_verify::run();
     }
-    let exit = bootstrap::build_app()?.run();
+    let mut app = bootstrap::build_app()?;
+    let debug_log = app
+        .world()
+        .get_resource::<debug_logging::DebugLog>()
+        .cloned();
+    let exit = app.run();
+    if let Some(debug_log) = debug_log {
+        match debug_log.finish(&exit) {
+            Ok(Some(path)) => tracing::info!(path = %path.display(), "Saved debug report"),
+            Ok(None) => {}
+            Err(error) => tracing::warn!(%error, "Could not save debug report"),
+        }
+    }
     if exit.is_error() {
         return Err("Client exited with an error".into());
     }
