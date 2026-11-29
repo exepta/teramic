@@ -2052,8 +2052,8 @@ mod tests {
                     (start, end, item)
                 );
                 app.world_mut()
-                    .resource_mut::<ButtonInput<KeyCode>>()
-                    .clear();
+                    .resource_mut::<ButtonInput<MouseButton>>()
+                    .clear_just_pressed(MouseButton::Right);
                 app.update();
                 assert!(
                     app.world()
@@ -2178,8 +2178,8 @@ mod tests {
                 .is_none()
         );
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .clear();
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .clear_just_pressed(MouseButton::Right);
         app.update();
         assert_eq!(
             app.world()
@@ -3575,8 +3575,8 @@ mod tests {
                     .is_empty()
             );
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .clear();
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .clear_just_pressed(MouseButton::Right);
             app.update();
             assert!(
                 app.world()
